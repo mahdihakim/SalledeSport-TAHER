@@ -351,21 +351,24 @@ class RoleManagementPage extends StatelessWidget {
                   ),
                 ),
             ],
-            rows: permissions.where((perm) => perm != 'all').map((permission) {
+            rows: permissions.where((perm) => perm['key'] != 'all').map((
+              permission,
+            ) {
+              final permKey = permission['key'] as String;
               return DataRow(
                 cells: [
                   DataCell(
                     Row(
                       children: [
-                        Icon(_getPermissionIcon(permission), size: 16),
+                        Icon(_getPermissionIcon(permKey), size: 16),
                         const SizedBox(width: 8),
-                        Text(_formatPermission(permission)),
+                        Text(_formatPermission(permKey)),
                       ],
                     ),
                   ),
                   for (var role in roles)
                     DataCell(
-                      _hasPermission(role, permission)
+                      _hasPermission(role, permKey)
                           ? const Icon(Icons.check_circle, color: Colors.green)
                           : Icon(Icons.cancel, color: Colors.red[300]),
                     ),
@@ -668,13 +671,14 @@ class RoleManagementPage extends StatelessWidget {
                   child: Obx(
                     () => Column(
                       children: controller.permissions.map((permission) {
+                        final permKey = permission['key'] as String;
                         final isSelected = selectedPermissions.contains(
-                          permission,
+                          permKey,
                         );
                         return CheckboxListTile(
-                          title: Text(_formatPermission(permission)),
+                          title: Text(_formatPermission(permKey)),
                           subtitle: Text(
-                            _getPermissionDescription(permission),
+                            _getPermissionDescription(permKey),
                             style: TextStyle(
                               fontSize: 11,
                               color: Colors.grey[600],
@@ -683,8 +687,8 @@ class RoleManagementPage extends StatelessWidget {
                           value: isSelected,
                           onChanged: (value) {
                             if (value == true) {
-                              if (!selectedPermissions.contains(permission)) {
-                                selectedPermissions.add(permission);
+                              if (!selectedPermissions.contains(permKey)) {
+                                selectedPermissions.add(permKey);
                               }
                             } else {
                               selectedPermissions.remove(permission);

@@ -5,7 +5,6 @@ import '../../controllers/auth_controller.dart';
 import '../../controllers/admin_controller.dart';
 import '../../controllers/sport_controller.dart';
 import '../../controllers/nutrition_controller.dart';
-import '../../../domain/entities/user.dart';
 import 'members_management_page.dart';
 import 'coaches_management_page.dart';
 import 'classes_schedule_page.dart';
@@ -650,7 +649,7 @@ class UsersManagementPage extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            user.membershipType?.toUpperCase() ?? 'BASIC',
+                            user.membershipType.toUpperCase(),
                             style: TextStyle(
                               color: color,
                               fontWeight: FontWeight.bold,
@@ -681,9 +680,9 @@ class UsersManagementPage extends StatelessWidget {
     );
   }
 
-  void _showUserDetails(BuildContext context, User user) {
+  void _showUserDetails(BuildContext context, Member user) {
     final adminController = Get.find<AdminController>();
-    final attendance = adminController.getMemberAttendance(user.id);
+    final attendance = adminController.getMemberAttendance(user.id).first;
 
     showDialog(
       context: context,
@@ -739,7 +738,7 @@ class UsersManagementPage extends StatelessWidget {
                 _buildDetailRow('Gender', user.gender ?? 'N/A'),
                 _buildDetailRow(
                   'Membership',
-                  user.membershipType?.toUpperCase() ?? 'N/A',
+                  user.membershipType.toUpperCase(),
                 ),
                 _buildDetailRow(
                   'Fitness Goal',

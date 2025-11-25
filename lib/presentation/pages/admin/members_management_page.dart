@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/admin_controller.dart';
-import '../../../domain/entities/user.dart';
 
 class MembersManagementPage extends StatelessWidget {
   const MembersManagementPage({super.key});
@@ -57,13 +56,15 @@ class MembersManagementPage extends StatelessWidget {
                                 ),
                               ),
                               SizedBox(height: 4),
-                              Obx(() => Text(
-                                '${controller.filteredMembers.length} total members',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.white.withOpacity(0.9),
+                              Obx(
+                                () => Text(
+                                  '${controller.filteredMembers.length} total members',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.white.withOpacity(0.9),
+                                  ),
                                 ),
-                              )),
+                              ),
                             ],
                           ),
                         ),
@@ -73,12 +74,16 @@ class MembersManagementPage extends StatelessWidget {
                             color: Colors.white.withOpacity(0.2),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Icon(Icons.people, color: Colors.white, size: 28),
+                          child: Icon(
+                            Icons.people,
+                            color: Colors.white,
+                            size: 28,
+                          ),
                         ),
                       ],
                     ),
                     SizedBox(height: 24),
-                    
+
                     // Search Bar
                     Container(
                       decoration: BoxDecoration(
@@ -96,13 +101,23 @@ class MembersManagementPage extends StatelessWidget {
                         onChanged: (value) => controller.searchMembers(value),
                         decoration: InputDecoration(
                           hintText: 'Search members by name or email...',
-                          prefixIcon: Icon(Icons.search, color: Color(0xFF667eea)),
+                          prefixIcon: Icon(
+                            Icons.search,
+                            color: Color(0xFF667eea),
+                          ),
                           suffixIcon: IconButton(
-                            icon: Icon(Icons.filter_list, color: Color(0xFF667eea)),
-                            onPressed: () => _showFilterDialog(context, controller),
+                            icon: Icon(
+                              Icons.filter_list,
+                              color: Color(0xFF667eea),
+                            ),
+                            onPressed: () =>
+                                _showFilterDialog(context, controller),
                           ),
                           border: InputBorder.none,
-                          contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 16,
+                          ),
                         ),
                       ),
                     ),
@@ -152,9 +167,7 @@ class MembersManagementPage extends StatelessWidget {
             child: Obx(() {
               if (controller.isLoading.value) {
                 return Center(
-                  child: CircularProgressIndicator(
-                    color: Color(0xFF667eea),
-                  ),
+                  child: CircularProgressIndicator(color: Color(0xFF667eea)),
                 );
               }
 
@@ -213,7 +226,12 @@ class MembersManagementPage extends StatelessWidget {
     return 1;
   }
 
-  Widget _buildStatCard(String label, String value, IconData icon, Color color) {
+  Widget _buildStatCard(
+    String label,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     return Container(
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -246,22 +264,21 @@ class MembersManagementPage extends StatelessWidget {
               color: Colors.grey[800],
             ),
           ),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey[600],
-            ),
-          ),
+          Text(label, style: TextStyle(fontSize: 12, color: Colors.grey[600])),
         ],
       ),
     );
   }
 
-  Widget _buildMemberCard(BuildContext context, User member, AdminController controller) {
+  Widget _buildMemberCard(
+    BuildContext context,
+    Member member,
+    AdminController controller,
+  ) {
     final isActive = member.membershipEndDate?.isAfter(DateTime.now()) ?? false;
-    final daysLeft = member.membershipEndDate?.difference(DateTime.now()).inDays ?? 0;
-    final attendance = controller.getMemberAttendance(member.id);
+    final daysLeft =
+        member.membershipEndDate?.difference(DateTime.now()).inDays ?? 0;
+    final attendance = controller.getMemberAttendance(member.id).first;
 
     return Container(
       decoration: BoxDecoration(
@@ -322,7 +339,7 @@ class MembersManagementPage extends StatelessWidget {
                       ],
                     ),
                     Spacer(),
-                    _buildMembershipBadge(member.membershipType ?? 'basic'),
+                    _buildMembershipBadge(member.membershipType),
                   ],
                 ),
                 SizedBox(height: 12),
@@ -343,10 +360,7 @@ class MembersManagementPage extends StatelessWidget {
                 // Email
                 Text(
                   member.email,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey[600],
-                  ),
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -384,8 +398,11 @@ class MembersManagementPage extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.local_fire_department, 
-                        color: Color(0xFFFF9800), size: 16),
+                      Icon(
+                        Icons.local_fire_department,
+                        color: Color(0xFFFF9800),
+                        size: 16,
+                      ),
                       SizedBox(width: 4),
                       Text(
                         '${attendance['streak']} day streak',
@@ -405,7 +422,8 @@ class MembersManagementPage extends StatelessWidget {
                   children: [
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: () => _showMemberDetails(context, member, controller),
+                        onPressed: () =>
+                            _showMemberDetails(context, member, controller),
                         icon: Icon(Icons.visibility, size: 16),
                         label: Text('View', style: TextStyle(fontSize: 12)),
                         style: OutlinedButton.styleFrom(
@@ -431,7 +449,7 @@ class MembersManagementPage extends StatelessWidget {
   Widget _buildMembershipBadge(String type) {
     Color color;
     String label;
-    
+
     switch (type) {
       case 'vip':
         color = Color(0xFFFF5722);
@@ -546,10 +564,15 @@ class MembersManagementPage extends StatelessWidget {
     );
   }
 
-  void _showMemberDetails(BuildContext context, User member, AdminController controller) {
-    final attendance = controller.getMemberAttendance(member.id);
+  void _showMemberDetails(
+    BuildContext context,
+    Member member,
+    AdminController controller,
+  ) {
+    final attendance = controller.getMemberAttendance(member.id).first;
     final isActive = member.membershipEndDate?.isAfter(DateTime.now()) ?? false;
-    final daysLeft = member.membershipEndDate?.difference(DateTime.now()).inDays ?? 0;
+    final daysLeft =
+        member.membershipEndDate?.difference(DateTime.now()).inDays ?? 0;
 
     showDialog(
       context: context,
@@ -631,7 +654,9 @@ class MembersManagementPage extends StatelessWidget {
                       Container(
                         padding: EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: isActive ? Color(0xFF4CAF50).withOpacity(0.1) : Colors.red.withOpacity(0.1),
+                          color: isActive
+                              ? Color(0xFF4CAF50).withOpacity(0.1)
+                              : Colors.red.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: isActive ? Color(0xFF4CAF50) : Colors.red,
@@ -651,15 +676,21 @@ class MembersManagementPage extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    isActive ? 'Active Membership' : 'Expired Membership',
+                                    isActive
+                                        ? 'Active Membership'
+                                        : 'Expired Membership',
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
-                                      color: isActive ? Color(0xFF4CAF50) : Colors.red,
+                                      color: isActive
+                                          ? Color(0xFF4CAF50)
+                                          : Colors.red,
                                     ),
                                   ),
                                   Text(
-                                    isActive ? '$daysLeft days remaining' : 'Expired ${daysLeft.abs()} days ago',
+                                    isActive
+                                        ? '$daysLeft days remaining'
+                                        : 'Expired ${daysLeft.abs()} days ago',
                                     style: TextStyle(
                                       fontSize: 14,
                                       color: Colors.grey[600],
@@ -668,7 +699,7 @@ class MembersManagementPage extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            _buildMembershipBadge(member.membershipType ?? 'basic'),
+                            _buildMembershipBadge(member.membershipType),
                           ],
                         ),
                       ),
@@ -734,16 +765,35 @@ class MembersManagementPage extends StatelessWidget {
                         ),
                       ),
                       SizedBox(height: 16),
-                      _buildInfoRow(Icons.phone, 'Phone', member.phoneNumber ?? 'N/A'),
+                      _buildInfoRow(
+                        Icons.phone,
+                        'Phone',
+                        member.phoneNumber ?? 'N/A',
+                      ),
                       _buildInfoRow(Icons.wc, 'Gender', member.gender ?? 'N/A'),
-                      _buildInfoRow(Icons.cake, 'Date of Birth', 
-                        member.dateOfBirth?.toString().split(' ')[0] ?? 'N/A'),
-                      _buildInfoRow(Icons.height, 'Height', 
-                        member.height != null ? '${member.height} cm' : 'N/A'),
-                      _buildInfoRow(Icons.monitor_weight, 'Weight', 
-                        member.weight != null ? '${member.weight} kg' : 'N/A'),
-                      _buildInfoRow(Icons.flag, 'Fitness Goal', 
-                        member.fitnessGoal?.replaceAll('_', ' ').toUpperCase() ?? 'N/A'),
+                      _buildInfoRow(
+                        Icons.cake,
+                        'Date of Birth',
+                        member.dateOfBirth?.toString().split(' ')[0] ?? 'N/A',
+                      ),
+                      _buildInfoRow(
+                        Icons.height,
+                        'Height',
+                        member.height != null ? '${member.height} cm' : 'N/A',
+                      ),
+                      _buildInfoRow(
+                        Icons.monitor_weight,
+                        'Weight',
+                        member.weight != null ? '${member.weight} kg' : 'N/A',
+                      ),
+                      _buildInfoRow(
+                        Icons.flag,
+                        'Fitness Goal',
+                        member.fitnessGoal
+                                ?.replaceAll('_', ' ')
+                                .toUpperCase() ??
+                            'N/A',
+                      ),
                     ],
                   ),
                 ),
@@ -815,7 +865,13 @@ class MembersManagementPage extends StatelessWidget {
     );
   }
 
-  Widget _buildDetailStatCard(String label, String value, String subtitle, IconData icon, Color color) {
+  Widget _buildDetailStatCard(
+    String label,
+    String value,
+    String subtitle,
+    IconData icon,
+    Color color,
+  ) {
     return Container(
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -837,10 +893,7 @@ class MembersManagementPage extends StatelessWidget {
           ),
           Text(
             subtitle,
-            style: TextStyle(
-              fontSize: 11,
-              color: Colors.grey[600],
-            ),
+            style: TextStyle(fontSize: 11, color: Colors.grey[600]),
           ),
           SizedBox(height: 4),
           Text(
@@ -876,10 +929,7 @@ class MembersManagementPage extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey[600],
-                  ),
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                 ),
                 Text(
                   value,

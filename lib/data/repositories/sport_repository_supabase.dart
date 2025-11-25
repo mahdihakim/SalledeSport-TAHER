@@ -3,7 +3,6 @@ import '../../core/error/failures.dart';
 import '../../core/services/supabase_service.dart';
 import '../../core/constants/app_constants.dart';
 import '../../domain/entities/sport.dart';
-import '../../domain/repositories/sport_repository.dart';
 
 /// Example Supabase implementation of SportRepository
 /// This shows how to use the SupabaseService to interact with the database

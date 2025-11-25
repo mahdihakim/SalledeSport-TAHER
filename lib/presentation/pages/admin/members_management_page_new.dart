@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/admin_controller.dart';
-import '../../../domain/entities/user.dart';
 
 class MembersManagementPage extends StatelessWidget {
   const MembersManagementPage({super.key});
@@ -273,13 +272,13 @@ class MembersManagementPage extends StatelessWidget {
 
   Widget _buildMemberCard(
     BuildContext context,
-    User member,
+    Member member,
     AdminController controller,
   ) {
     final isActive = member.membershipEndDate?.isAfter(DateTime.now()) ?? false;
     final daysLeft =
         member.membershipEndDate?.difference(DateTime.now()).inDays ?? 0;
-    final attendance = controller.getMemberAttendance(member.id);
+    final attendance = controller.getMemberAttendance(member.id).first;
 
     return Container(
       decoration: BoxDecoration(
@@ -340,7 +339,7 @@ class MembersManagementPage extends StatelessWidget {
                       ],
                     ),
                     Spacer(),
-                    _buildMembershipBadge(member.membershipType ?? 'basic'),
+                    _buildMembershipBadge(member.membershipType),
                   ],
                 ),
                 SizedBox(height: 12),
@@ -567,10 +566,10 @@ class MembersManagementPage extends StatelessWidget {
 
   void _showMemberDetails(
     BuildContext context,
-    User member,
+    Member member,
     AdminController controller,
   ) {
-    final attendance = controller.getMemberAttendance(member.id);
+    final attendance = controller.getMemberAttendance(member.id).first;
     final isActive = member.membershipEndDate?.isAfter(DateTime.now()) ?? false;
     final daysLeft =
         member.membershipEndDate?.difference(DateTime.now()).inDays ?? 0;
@@ -700,9 +699,7 @@ class MembersManagementPage extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            _buildMembershipBadge(
-                              member.membershipType ?? 'basic',
-                            ),
+                            _buildMembershipBadge(member.membershipType),
                           ],
                         ),
                       ),

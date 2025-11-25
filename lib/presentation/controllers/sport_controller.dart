@@ -1,10 +1,10 @@
 import 'package:get/get.dart';
 import '../../domain/entities/sport.dart';
-import '../../data/repositories/sport_repository_impl.dart';
+import '../../core/services/supabase_service.dart';
 
 /// Sport Management Controller
 class SportController extends GetxController {
-  final SportRepositoryImpl _repository = SportRepositoryImpl();
+  final _supabase = SupabaseService();
 
   // Observable lists
   final sports = <Sport>[].obs;
@@ -45,14 +45,15 @@ class SportController extends GetxController {
     loadSports();
   }
 
-  /// Load all sports from repository
+  /// Load all sports from Supabase
   Future<void> loadSports() async {
     isLoading.value = true;
     try {
-      final allSports = await _repository.getAllSports();
-      sports.value = allSports;
-      filteredSports.value = allSports;
-      totalSports.value = allSports.length;
+      final data = await _supabase.from('sports').select().order('name');
+
+      sports.value = data.map<Sport>((json) => Sport.fromJson(json)).toList();
+      filteredSports.value = sports;
+      totalSports.value = sports.length;
       _calculateStatistics();
     } catch (e) {
       Get.snackbar(
@@ -139,7 +140,7 @@ class SportController extends GetxController {
   /// Create new sport
   Future<void> createSport(Sport sport) async {
     try {
-      await _repository.createSport(sport);
+      await _supabase.from('sports').insert(sport.toJson());
       await loadSports();
       Get.snackbar(
         'Success',
@@ -158,7 +159,7 @@ class SportController extends GetxController {
   /// Update sport
   Future<void> updateSport(Sport sport) async {
     try {
-      await _repository.updateSport(sport);
+      await _supabase.from('sports').update(sport.toJson()).eq('id', sport.id);
       await loadSports();
       Get.snackbar(
         'Success',
@@ -177,7 +178,7 @@ class SportController extends GetxController {
   /// Delete sport
   Future<void> deleteSport(String id) async {
     try {
-      await _repository.deleteSport(id);
+      await _supabase.from('sports').delete().eq('id', id);
       await loadSports();
       Get.snackbar(
         'Success',

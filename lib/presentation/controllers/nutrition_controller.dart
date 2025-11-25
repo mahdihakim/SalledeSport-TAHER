@@ -2,11 +2,11 @@ import 'package:get/get.dart';
 import '../../domain/entities/food.dart';
 import '../../domain/entities/meal.dart';
 import '../../domain/entities/nutrition_plan.dart';
-import '../../data/repositories/nutrition_repository_impl.dart';
+import '../../core/services/supabase_service.dart';
 
 /// Nutrition Management Controller
 class NutritionController extends GetxController {
-  final NutritionRepositoryImpl _repository = NutritionRepositoryImpl();
+  final _supabase = SupabaseService();
 
   // Observable lists
   final foods = <Food>[].obs;
@@ -57,13 +57,14 @@ class NutritionController extends GetxController {
     }
   }
 
-  /// Load all foods
+  /// Load all foods from Supabase
   Future<void> loadFoods() async {
     try {
-      final allFoods = await _repository.getAllFoods();
-      foods.value = allFoods;
-      filteredFoods.value = allFoods;
-      totalFoods.value = allFoods.length;
+      final data = await _supabase.from('foods').select().order('name');
+
+      foods.value = data.map<Food>((json) => Food.fromJson(json)).toList();
+      filteredFoods.value = foods;
+      totalFoods.value = foods.length;
       _calculateStatistics();
     } catch (e) {
       Get.snackbar(
@@ -179,7 +180,7 @@ class NutritionController extends GetxController {
   /// Create new food
   Future<void> createFood(Food food) async {
     try {
-      await _repository.createFood(food);
+      await _supabase.from('foods').insert(food.toJson());
       await loadFoods();
       Get.snackbar(
         'Success',
@@ -198,7 +199,7 @@ class NutritionController extends GetxController {
   /// Update food
   Future<void> updateFood(Food food) async {
     try {
-      await _repository.updateFood(food);
+      await _supabase.from('foods').update(food.toJson()).eq('id', food.id);
       await loadFoods();
       Get.snackbar(
         'Success',
@@ -217,7 +218,7 @@ class NutritionController extends GetxController {
   /// Delete food
   Future<void> deleteFood(String id) async {
     try {
-      await _repository.deleteFood(id);
+      await _supabase.from('foods').delete().eq('id', id);
       await loadFoods();
       Get.snackbar(
         'Success',
@@ -236,7 +237,7 @@ class NutritionController extends GetxController {
   /// Log meal
   Future<void> logMeal(Meal meal) async {
     try {
-      await _repository.logMeal(meal);
+      await _supabase.from('meals').insert(meal.toJson());
       await loadMeals();
       Get.snackbar(
         'Success',
