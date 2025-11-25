@@ -1,6 +1,8 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'core/constants/app_constants.dart';
 import 'presentation/bindings/initial_binding.dart';
 import 'presentation/theme/app_theme.dart';
 import 'presentation/pages/auth/login_page.dart';
@@ -11,7 +13,16 @@ import 'presentation/pages/admin/admin_dashboard.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize GetStorage
   await GetStorage.init();
+
+  // Initialize Supabase
+  await Supabase.initialize(
+    url: SupabaseConstants.supabaseUrl,
+    anonKey: SupabaseConstants.supabaseAnonKey,
+  );
+
   runApp(const GymFitProApp());
 }
 

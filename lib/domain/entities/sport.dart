@@ -28,6 +28,44 @@ class Sport extends Equatable {
     required this.createdAt,
   });
 
+  factory Sport.fromJson(Map<String, dynamic> json) {
+    return Sport(
+      id: json['id']?.toString() ?? '',
+      name: json['name'] as String? ?? '',
+      description: json['description'] as String? ?? '',
+      category: json['category'] as String? ?? '',
+      imageUrl: json['image_url'] as String?,
+      caloriesPerHour: (json['calories_per_hour'] as num?)?.toDouble() ?? 0,
+      difficulty: json['difficulty'] as String? ?? 'Beginner',
+      muscleGroups: json['muscle_groups'] != null
+          ? List<String>.from(json['muscle_groups'] as List)
+          : [],
+      equipment: json['equipment'] != null
+          ? List<String>.from(json['equipment'] as List)
+          : [],
+      isActive: json['is_active'] as bool? ?? true,
+      createdAt: json['created_at'] != null
+          ? DateTime.parse(json['created_at'] as String)
+          : DateTime.now(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'description': description,
+      'category': category,
+      'image_url': imageUrl,
+      'calories_per_hour': caloriesPerHour,
+      'difficulty': difficulty,
+      'muscle_groups': muscleGroups,
+      'equipment': equipment,
+      'is_active': isActive,
+      'created_at': createdAt.toIso8601String(),
+    };
+  }
+
   @override
   List<Object?> get props => [
     id,
