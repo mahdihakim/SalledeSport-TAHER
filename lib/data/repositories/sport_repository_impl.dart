@@ -1,5 +1,3 @@
-import 'package:dartz/dartz.dart';
-import '../../core/error/failures.dart';
 import '../../domain/entities/sport.dart';
 import '../../domain/repositories/sport_repository.dart';
 
@@ -29,8 +27,8 @@ class SportRepositoryImpl implements SportRepository {
       difficulty: 'Beginner',
       muscleGroups: ['Legs', 'Core'],
       equipment: [],
-      instructions: ['Warm up', 'Maintain pace', 'Cool down'],
       imageUrl: 'https://example.com/running.jpg',
+      createdAt: DateTime(2024, 1, 1),
     ),
     Sport(
       id: '3',
@@ -41,12 +39,8 @@ class SportRepositoryImpl implements SportRepository {
       difficulty: 'Intermediate',
       muscleGroups: ['Quads', 'Glutes', 'Hamstrings'],
       equipment: ['Barbell', 'Rack'],
-      instructions: [
-        'Position bar',
-        'Descend slowly',
-        'Drive up through heels',
-      ],
       imageUrl: 'https://example.com/squats.jpg',
+      createdAt: DateTime(2024, 1, 1),
     ),
     Sport(
       id: '4',
@@ -57,8 +51,8 @@ class SportRepositoryImpl implements SportRepository {
       difficulty: 'Advanced',
       muscleGroups: ['Back', 'Legs', 'Core'],
       equipment: ['Barbell'],
-      instructions: ['Setup position', 'Grip bar', 'Lift with legs and back'],
       imageUrl: 'https://example.com/deadlift.jpg',
+      createdAt: DateTime(2024, 1, 1),
     ),
     Sport(
       id: '5',
@@ -69,12 +63,8 @@ class SportRepositoryImpl implements SportRepository {
       difficulty: 'Beginner',
       muscleGroups: ['Legs', 'Core'],
       equipment: ['Bike'],
-      instructions: [
-        'Adjust seat',
-        'Start slow',
-        'Increase intensity gradually',
-      ],
       imageUrl: 'https://example.com/cycling.jpg',
+      createdAt: DateTime(2024, 1, 1),
     ),
     Sport(
       id: '6',
@@ -85,8 +75,8 @@ class SportRepositoryImpl implements SportRepository {
       difficulty: 'Intermediate',
       muscleGroups: ['Back', 'Biceps'],
       equipment: ['Pull-up Bar'],
-      instructions: ['Hang from bar', 'Pull up', 'Lower slowly'],
       imageUrl: 'https://example.com/pullups.jpg',
+      createdAt: DateTime(2024, 1, 1),
     ),
     Sport(
       id: '7',
@@ -97,8 +87,8 @@ class SportRepositoryImpl implements SportRepository {
       difficulty: 'Beginner',
       muscleGroups: ['Full Body'],
       equipment: ['Yoga Mat'],
-      instructions: ['Follow instructor', 'Focus on breathing', 'Hold poses'],
       imageUrl: 'https://example.com/yoga.jpg',
+      createdAt: DateTime(2024, 1, 1),
     ),
     Sport(
       id: '8',
@@ -109,8 +99,8 @@ class SportRepositoryImpl implements SportRepository {
       difficulty: 'Intermediate',
       muscleGroups: ['Arms', 'Core', 'Legs'],
       equipment: ['Gloves', 'Bag'],
-      instructions: ['Warm up', 'Practice combos', 'Cool down'],
       imageUrl: 'https://example.com/boxing.jpg',
+      createdAt: DateTime(2024, 1, 1),
     ),
     Sport(
       id: '9',
@@ -121,8 +111,8 @@ class SportRepositoryImpl implements SportRepository {
       difficulty: 'Intermediate',
       muscleGroups: ['Full Body'],
       equipment: [],
-      instructions: ['Warm up in water', 'Swim laps', 'Rest between sets'],
       imageUrl: 'https://example.com/swimming.jpg',
+      createdAt: DateTime(2024, 1, 1),
     ),
     Sport(
       id: '10',
@@ -133,12 +123,8 @@ class SportRepositoryImpl implements SportRepository {
       difficulty: 'Beginner',
       muscleGroups: ['Core', 'Shoulders'],
       equipment: [],
-      instructions: [
-        'Position on elbows',
-        'Keep body straight',
-        'Hold position',
-      ],
       imageUrl: 'https://example.com/plank.jpg',
+      createdAt: DateTime(2024, 1, 1),
     ),
   ];
 
@@ -187,9 +173,8 @@ class SportRepositoryImpl implements SportRepository {
       difficulty: sport.difficulty,
       muscleGroups: sport.muscleGroups,
       equipment: sport.equipment,
-      instructions: sport.instructions,
       imageUrl: sport.imageUrl,
-      videoUrl: sport.videoUrl,
+      createdAt: DateTime.now(),
     );
     _sports.add(newSport);
     return newSport;

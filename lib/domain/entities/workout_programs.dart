@@ -1,4 +1,3 @@
-import 'package:equatable/equatable.dart';
 import 'weekly_workout_plan.dart';
 
 /// Cardio Program Template - For weight loss and fat burning
