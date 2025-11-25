@@ -2,13 +2,13 @@ import 'package:get/get.dart';
 import '../../domain/entities/nutrition_plan.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/entities/weekly_workout_plan.dart';
-import '../../domain/entities/workout_programs.dart';
-import '../../../core/constants/app_constants.dart';
+import '../../core/services/supabase_service.dart';
 import 'auth_controller.dart';
 
-/// Trainer Controller - Complete member management system
+/// Trainer Controller - Supabase Integration
 class TrainerController extends GetxController {
   final _authController = Get.find<AuthController>();
+  final _supabase = SupabaseService();
 
   // Observable data
   final members = <User>[].obs; // All members assigned to this trainer
@@ -46,133 +46,75 @@ class TrainerController extends GetxController {
   }
 
   Future<void> loadMembers() async {
-    // Mock members with full physical data
-    members.value = List.generate(24, (i) {
-      final now = DateTime.now();
-      return User(
-        id: 'member_$i',
-        email: 'member${i + 1}@gym.com',
-        name: 'Member ${i + 1}',
-        role: UserRole.member,
-        phoneNumber: '+1234567${i.toString().padLeft(3, '0')}',
-        gender: i % 3 == 0 ? 'male' : (i % 3 == 1 ? 'female' : 'other'),
-        dateOfBirth: DateTime(1990 + (i % 15), 1 + (i % 12), 1 + (i % 28)),
-        height: 160.0 + (i * 2), // 160-206 cm
-        weight: 60.0 + (i * 3), // 60-129 kg
-        fitnessGoal: [
-          'weight_loss',
-          'muscle_gain',
-          'general_fitness',
-          'endurance',
-        ][i % 4],
-        fitnessLevel: ['beginner', 'intermediate', 'advanced'][i % 3],
-        monthlyGoal: i % 2 == 0
-            ? 'Lose 4kg this month'
-            : 'Gain 2kg muscle this month',
-        dailyWaterGoal: 2.5 + (i % 3) * 0.5, // 2.5-3.5 liters
-        specialProgramType: i % 3 == 0
-            ? 'cardio_weight_loss'
-            : (i % 3 == 1 ? 'muscle_building' : null),
-        trainerId: 'trainer_1',
-        membershipType: ['basic', 'premium', 'vip'][i % 3],
-        membershipStartDate: now.subtract(Duration(days: i * 10)),
-        membershipEndDate: now.add(Duration(days: 365 - (i * 5))),
-        createdAt: now.subtract(Duration(days: i * 10)),
-        updatedAt: now,
-      );
-    });
-    totalMembers.value = members.length;
+    try {
+      final trainerId = _authController.currentUserId.value;
+      if (trainerId == null) return;
+
+      final data = await _supabase.getTrainerClients(trainerId);
+      members.value = data.map((json) => User.fromJson(json)).toList();
+      totalMembers.value = members.length;
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to load members: ${e.toString()}');
+    }
   }
 
   Future<void> loadWorkoutPlans() async {
-    // Load pre-made workout programs
-    workoutPlans.value = [
-      CardioProgram.beginnerWeightLoss(
-        id: 'cardio_beginner_1',
-        trainerId: 'trainer_1',
-      ),
-      CardioProgram.intermediateWeightLoss(
-        id: 'cardio_intermediate_1',
-        trainerId: 'trainer_1',
-      ),
-      MuscleBuildingProgram.beginnerMuscleGain(
-        id: 'muscle_beginner_1',
-        trainerId: 'trainer_1',
-      ),
-      MuscleBuildingProgram.intermediateHypertrophy(
-        id: 'muscle_intermediate_1',
-        trainerId: 'trainer_1',
-      ),
-      MuscleBuildingProgram.advancedPowerBuilding(
-        id: 'muscle_advanced_1',
-        trainerId: 'trainer_1',
-      ),
-    ];
+    try {
+      final trainerId = _authController.currentUserId.value;
+      if (trainerId == null) return;
+
+      final data = await _supabase.getTrainerPlans(trainerId);
+      workoutPlans.value = data
+          .map((json) => WeeklyWorkoutPlan.fromJson(json))
+          .toList();
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to load workout plans: ${e.toString()}');
+    }
   }
 
   Future<void> loadNutritionPlans() async {
-    // Mock nutrition plans
-    nutritionPlans.value = [
-      NutritionPlan(
-        id: 'nutrition_1',
-        userId: '',
-        trainerId: 'trainer_1',
-        name: 'Weight Loss Nutrition',
-        description: '1800 calorie deficit diet for fat loss',
-        goal: 'Lose 0.5kg per week',
-        dailyCalories: 1800,
-        dailyProtein: 140,
-        dailyCarbs: 150,
-        dailyFats: 60,
-        startDate: DateTime.now(),
-        durationDays: 30,
-        isActive: true,
-        createdAt: DateTime.now(),
-      ),
-      NutritionPlan(
-        id: 'nutrition_2',
-        userId: '',
-        trainerId: 'trainer_1',
-        name: 'Muscle Gain Nutrition',
-        description: '3000 calorie surplus diet for muscle growth',
-        goal: 'Gain 0.5kg per week',
-        dailyCalories: 3000,
-        dailyProtein: 200,
-        dailyCarbs: 350,
-        dailyFats: 90,
-        startDate: DateTime.now(),
-        durationDays: 60,
-        isActive: true,
-        createdAt: DateTime.now(),
-      ),
-    ];
+    try {
+      final trainerId = _authController.currentUserId.value;
+      if (trainerId == null) return;
+
+      final data = await _supabase
+          .from('nutrition_plans')
+          .select()
+          .eq('trainer_id', trainerId)
+          .order('created_at', ascending: false);
+
+      nutritionPlans.value = data
+          .map((json) => NutritionPlan.fromJson(json))
+          .toList();
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to load nutrition plans: ${e.toString()}');
+    }
   }
 
   Future<void> loadTodaySessions() async {
-    // Mock today's sessions
-    todaySessions.value = [
-      {
-        'id': '1',
-        'clientName': 'John Doe',
-        'time': '09:00 - 10:00',
-        'type': 'Upper Body Strength',
-        'status': 'scheduled',
-      },
-      {
-        'id': '2',
-        'clientName': 'Jane Smith',
-        'time': '14:00 - 15:00',
-        'type': 'HIIT Training',
-        'status': 'scheduled',
-      },
-      {
-        'id': '3',
-        'clientName': 'Mike Johnson',
-        'time': '17:00 - 18:00',
-        'type': 'Core & Cardio',
-        'status': 'scheduled',
-      },
-    ];
+    try {
+      final trainerId = _authController.currentUserId.value;
+      if (trainerId == null) return;
+
+      final today = DateTime.now();
+      final startOfDay = DateTime(today.year, today.month, today.day);
+      final endOfDay = startOfDay.add(const Duration(days: 1));
+
+      final data = await _supabase
+          .from('training_sessions')
+          .select('''
+          *,
+          user:users(name)
+        ''')
+          .eq('trainer_id', trainerId)
+          .gte('session_time', startOfDay.toIso8601String())
+          .lt('session_time', endOfDay.toIso8601String())
+          .order('session_time');
+
+      todaySessions.value = data;
+    } catch (e) {
+      print('Error loading sessions: $e');
+    }
   }
 
   // Update member's physical data

@@ -45,6 +45,52 @@ class Food extends Equatable {
     required this.createdAt,
   });
 
+  factory Food.fromJson(Map<String, dynamic> json) {
+    return Food(
+      id: json['id']?.toString() ?? '',
+      name: json['name'] as String? ?? '',
+      category: json['category'] as String? ?? '',
+      servingSize: (json['serving_size'] as num?)?.toDouble() ?? 0,
+      servingUnit: json['serving_unit'] as String? ?? 'g',
+      calories: (json['calories'] as num?)?.toDouble() ?? 0,
+      protein: (json['protein'] as num?)?.toDouble() ?? 0,
+      carbohydrates: (json['carbohydrates'] as num?)?.toDouble() ?? 0,
+      fats: (json['fats'] as num?)?.toDouble() ?? 0,
+      fiber: (json['fiber'] as num?)?.toDouble() ?? 0,
+      sodium: (json['sodium'] as num?)?.toDouble(),
+      sugar: (json['sugar'] as num?)?.toDouble(),
+      saturatedFat: (json['saturated_fat'] as num?)?.toDouble(),
+      imageUrl: json['image_url'] as String?,
+      barcode: json['barcode'] as String?,
+      isVerified: json['is_verified'] as bool? ?? false,
+      createdAt: json['created_at'] != null
+          ? DateTime.parse(json['created_at'] as String)
+          : DateTime.now(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'category': category,
+      'serving_size': servingSize,
+      'serving_unit': servingUnit,
+      'calories': calories,
+      'protein': protein,
+      'carbohydrates': carbohydrates,
+      'fats': fats,
+      'fiber': fiber,
+      'sodium': sodium,
+      'sugar': sugar,
+      'saturated_fat': saturatedFat,
+      'image_url': imageUrl,
+      'barcode': barcode,
+      'is_verified': isVerified,
+      'created_at': createdAt.toIso8601String(),
+    };
+  }
+
   @override
   List<Object?> get props => [
     id,

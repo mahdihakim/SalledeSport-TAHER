@@ -20,6 +20,30 @@ class MealItem extends Equatable {
     required this.fats,
   });
 
+  factory MealItem.fromJson(Map<String, dynamic> json) {
+    return MealItem(
+      foodId: json['food_id']?.toString() ?? '',
+      foodName: json['food_name'] as String? ?? '',
+      quantity: (json['quantity'] as num?)?.toDouble() ?? 0,
+      calories: (json['calories'] as num?)?.toDouble() ?? 0,
+      protein: (json['protein'] as num?)?.toDouble() ?? 0,
+      carbs: (json['carbs'] as num?)?.toDouble() ?? 0,
+      fats: (json['fats'] as num?)?.toDouble() ?? 0,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'food_id': foodId,
+      'food_name': foodName,
+      'quantity': quantity,
+      'calories': calories,
+      'protein': protein,
+      'carbs': carbs,
+      'fats': fats,
+    };
+  }
+
   @override
   List<Object?> get props => [
     foodId,
@@ -59,6 +83,41 @@ class Meal extends Equatable {
     required this.totalCarbs,
     required this.totalFats,
   });
+
+  factory Meal.fromJson(Map<String, dynamic> json) {
+    final itemsList = json['items'] as List<dynamic>? ?? [];
+    return Meal(
+      id: json['id']?.toString() ?? '',
+      userId: json['user_id']?.toString() ?? '',
+      mealType: json['meal_type'] as String? ?? '',
+      dateTime: json['meal_time'] != null
+          ? DateTime.parse(json['meal_time'] as String)
+          : DateTime.now(),
+      items: itemsList
+          .map((item) => MealItem.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      notes: json['notes'] as String?,
+      totalCalories: (json['total_calories'] as num?)?.toDouble() ?? 0,
+      totalProtein: (json['total_protein'] as num?)?.toDouble() ?? 0,
+      totalCarbs: (json['total_carbs'] as num?)?.toDouble() ?? 0,
+      totalFats: (json['total_fats'] as num?)?.toDouble() ?? 0,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'user_id': userId,
+      'meal_type': mealType,
+      'meal_time': dateTime.toIso8601String(),
+      'items': items.map((item) => item.toJson()).toList(),
+      'notes': notes,
+      'total_calories': totalCalories,
+      'total_protein': totalProtein,
+      'total_carbs': totalCarbs,
+      'total_fats': totalFats,
+    };
+  }
 
   @override
   List<Object?> get props => [

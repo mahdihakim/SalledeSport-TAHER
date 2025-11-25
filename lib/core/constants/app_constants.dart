@@ -1,13 +1,41 @@
+/// Supabase constants
+class SupabaseConstants {
+  // Supabase project URL
+  static const String supabaseUrl = 'https://vyldqtfehwqzhbjlakdn.supabase.co';
+
+  static const String supabaseAnonKey =
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ5bGRxdGZlaHdxemhiamxha2RuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQwNTE2NzcsImV4cCI6MjA3OTYyNzY3N30.UyU1h-8p_hrxV9izE3rIwf_1AGplpjXLZgQByFP6x0g';
+
+  // Table names
+  static const String profilesTable = 'profiles';
+  static const String usersTable = 'users';
+  static const String trainersTable = 'trainers';
+  static const String adminsTable = 'admins';
+  static const String sportsTable = 'sports';
+  static const String exercisesTable = 'exercises';
+  static const String workoutsTable = 'workouts';
+  static const String workoutExercisesTable = 'workout_exercises';
+  static const String trainingPlansTable = 'training_plans';
+  static const String planWorkoutsTable = 'plan_workouts';
+  static const String weeklyWorkoutPlansTable = 'weekly_workout_plans';
+  static const String dailyWorkoutsTable = 'daily_workouts';
+  static const String dailyWorkoutExercisesTable = 'daily_workout_exercises';
+  static const String foodsTable = 'foods';
+  static const String nutritionPlansTable = 'nutrition_plans';
+  static const String mealsTable = 'meals';
+  static const String mealItemsTable = 'meal_items';
+}
+
 /// API constants
 class ApiConstants {
-  // TODO: Replace with your actual API base URL
-  static const String baseUrl = 'https://api.yourgymapp.com/api/v1';
+  // Supabase REST API base URL
+  static const String baseUrl = '${SupabaseConstants.supabaseUrl}/rest/v1';
 
-  // Auth endpoints
-  static const String login = '/auth/login';
-  static const String register = '/auth/register';
-  static const String logout = '/auth/logout';
-  static const String refreshToken = '/auth/refresh';
+  // Auth endpoints (Supabase Auth)
+  static const String login = '/auth/v1/token?grant_type=password';
+  static const String register = '/auth/v1/signup';
+  static const String logout = '/auth/v1/logout';
+  static const String refreshToken = '/auth/v1/token?grant_type=refresh_token';
 
   // User endpoints
   static const String users = '/users';

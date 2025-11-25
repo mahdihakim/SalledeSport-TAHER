@@ -1,11 +1,13 @@
 import 'package:get/get.dart';
 import '../../domain/entities/sport.dart';
 import '../../domain/entities/food.dart';
+import '../../core/services/supabase_service.dart';
 import 'auth_controller.dart';
 
-/// Admin Controller - Complete gym management
+/// Admin Controller - Supabase Integration
 class AdminController extends GetxController {
   final _authController = Get.find<AuthController>();
+  final _supabase = SupabaseService();
 
   // Observable data
   final users = <Map<String, dynamic>>[].obs;
@@ -38,18 +40,15 @@ class AdminController extends GetxController {
   }
 
   Future<void> loadUsers() async {
-    // Mock users
-    users.value = List.generate(
-      50,
-      (i) => {
-        'id': 'user_$i',
-        'name': 'User ${i + 1}',
-        'email': 'user${i + 1}@gym.com',
-        'role': ['Member', 'Trainer', 'Admin'][i % 3],
-        'status': i % 10 == 0 ? 'Inactive' : 'Active',
-        'joinDate': DateTime.now().subtract(Duration(days: i * 5)),
-      },
-    );
+    try {
+      final data = await _supabase
+          .from('profiles')
+          .select()
+          .order('created_at');
+      users.value = data;
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to load users: ${e.toString()}');
+    }
   }
 
   Future<void> loadSports() async {

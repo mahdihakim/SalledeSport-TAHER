@@ -79,6 +79,76 @@ class User extends Equatable {
     return weight! / (heightInMeters * heightInMeters);
   }
 
+  factory User.fromJson(Map<String, dynamic> json) {
+    return User(
+      id: json['id']?.toString() ?? '',
+      email: json['email'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      role: UserRole.fromString(json['role'] as String? ?? 'MEMBER'),
+      phoneNumber: json['phone_number'] as String?,
+      profileImageUrl: json['profile_image_url'] as String?,
+      dateOfBirth: json['date_of_birth'] != null
+          ? DateTime.parse(json['date_of_birth'] as String)
+          : null,
+      gender: json['gender'] as String?,
+      height: (json['height'] as num?)?.toDouble(),
+      weight: (json['weight'] as num?)?.toDouble(),
+      fitnessGoal: json['fitness_goal'] as String?,
+      fitnessLevel: json['fitness_level'] as String?,
+      medicalConditions: json['medical_conditions'] != null
+          ? List<String>.from(json['medical_conditions'] as List)
+          : null,
+      trainerId: json['trainer_id']?.toString(),
+      membershipStartDate: json['membership_start_date'] != null
+          ? DateTime.parse(json['membership_start_date'] as String)
+          : null,
+      membershipEndDate: json['membership_end_date'] != null
+          ? DateTime.parse(json['membership_end_date'] as String)
+          : null,
+      membershipType: json['membership_type'] as String?,
+      monthlyGoal: json['monthly_goal'] as String?,
+      weeklyNutritionPlanId: json['weekly_nutrition_plan_id']?.toString(),
+      dailyWaterGoal: (json['daily_water_goal'] as num?)?.toDouble(),
+      weeklyWorkoutPlanId: json['weekly_workout_plan_id']?.toString(),
+      specialProgramType: json['special_program_type'] as String?,
+      createdAt: json['created_at'] != null
+          ? DateTime.parse(json['created_at'] as String)
+          : DateTime.now(),
+      updatedAt: json['updated_at'] != null
+          ? DateTime.parse(json['updated_at'] as String)
+          : DateTime.now(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'email': email,
+      'name': name,
+      'role': role.value,
+      'phone_number': phoneNumber,
+      'profile_image_url': profileImageUrl,
+      'date_of_birth': dateOfBirth?.toIso8601String(),
+      'gender': gender,
+      'height': height,
+      'weight': weight,
+      'fitness_goal': fitnessGoal,
+      'fitness_level': fitnessLevel,
+      'medical_conditions': medicalConditions,
+      'trainer_id': trainerId,
+      'membership_start_date': membershipStartDate?.toIso8601String(),
+      'membership_end_date': membershipEndDate?.toIso8601String(),
+      'membership_type': membershipType,
+      'monthly_goal': monthlyGoal,
+      'weekly_nutrition_plan_id': weeklyNutritionPlanId,
+      'daily_water_goal': dailyWaterGoal,
+      'weekly_workout_plan_id': weeklyWorkoutPlanId,
+      'special_program_type': specialProgramType,
+      'created_at': createdAt.toIso8601String(),
+      'updated_at': updatedAt.toIso8601String(),
+    };
+  }
+
   User copyWith({
     String? id,
     String? email,

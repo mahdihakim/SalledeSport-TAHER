@@ -1,10 +1,12 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/services/supabase_service.dart';
 
-/// Authentication Controller
+/// Authentication Controller - Supabase Integration
 class AuthController extends GetxController {
   final _storage = GetStorage();
+  final _supabase = SupabaseService();
 
   // Observables
   final Rx<String?> currentUserId = Rx<String?>(null);
@@ -33,45 +35,50 @@ class AuthController extends GetxController {
     }
   }
 
-  /// Login with email and password
+  /// Login with email and password using Supabase
   Future<bool> login(String email, String password, UserRole role) async {
     try {
       isLoading.value = true;
 
-      // Simulate API call
-      await Future.delayed(const Duration(seconds: 1));
+      // Sign in with Supabase
+      final response = await _supabase.signIn(email: email, password: password);
 
-      // Mock authentication logic
-      if (password.length >= 6) {
-        // Generate mock user data
-        final userId = 'user_${DateTime.now().millisecondsSinceEpoch}';
-        final userName = email.split('@')[0];
+      if (response.user != null) {
+        final userId = response.user!.id;
 
-        // Save to storage
-        await _storage.write('userId', userId);
-        await _storage.write('userEmail', email);
-        await _storage.write('userName', userName);
-        await _storage.write('userRole', role.toString());
+        // Get user profile from database
+        final profile = await _supabase.getCurrentProfile();
 
-        // Update observables
-        currentUserId.value = userId;
-        currentUserEmail.value = email;
-        currentUserName.value = userName;
-        currentUserRole.value = role;
-        isAuthenticated.value = true;
+        if (profile != null) {
+          final userName = profile['name'] as String? ?? email.split('@')[0];
+          final userRole = profile['role'] as String? ?? 'MEMBER';
 
-        return true;
+          // Save to storage
+          await _storage.write('userId', userId);
+          await _storage.write('userEmail', email);
+          await _storage.write('userName', userName);
+          await _storage.write('userRole', userRole);
+
+          // Update observables
+          currentUserId.value = userId;
+          currentUserEmail.value = email;
+          currentUserName.value = userName;
+          currentUserRole.value = UserRole.fromString(userRole);
+          isAuthenticated.value = true;
+
+          return true;
+        }
       }
       return false;
     } catch (e) {
-      Get.snackbar('Error', 'Login failed: $e');
+      Get.snackbar('Error', 'Login failed: ${e.toString()}');
       return false;
     } finally {
       isLoading.value = false;
     }
   }
 
-  /// Register new user
+  /// Register new user with Supabase
   Future<bool> register(
     String name,
     String email,
@@ -81,34 +88,73 @@ class AuthController extends GetxController {
     try {
       isLoading.value = true;
 
-      // Simulate API call
-      await Future.delayed(const Duration(seconds: 1));
+      // Sign up with Supabase
+      final response = await _supabase.signUp(
+        email: email,
+        password: password,
+        userData: {'name': name, 'role': role.value},
+      );
 
-      // Mock registration
-      final userId = 'user_${DateTime.now().millisecondsSinceEpoch}';
+      if (response.user != null) {
+        final userId = response.user!.id;
 
-      await _storage.write('userId', userId);
-      await _storage.write('userEmail', email);
-      await _storage.write('userName', name);
-      await _storage.write('userRole', role.toString());
+        // Create profile in database
+        await _supabase.insert(SupabaseConstants.profilesTable, {
+          'id': userId,
+          'email': email,
+          'name': name,
+          'role': role.value,
+        });
 
-      currentUserId.value = userId;
-      currentUserEmail.value = email;
-      currentUserName.value = name;
-      currentUserRole.value = role;
-      isAuthenticated.value = true;
+        // Create user record based on role
+        if (role == UserRole.member) {
+          await _supabase.insert(SupabaseConstants.usersTable, {
+            'id': userId,
+            'email': email,
+            'name': name,
+            'role': 'MEMBER',
+          });
+        } else if (role == UserRole.trainer) {
+          await _supabase.insert(SupabaseConstants.trainersTable, {
+            'id': userId,
+            'email': email,
+            'name': name,
+            'role': 'TRAINER',
+            'is_available': true,
+          });
+        }
 
-      return true;
+        // Save to storage
+        await _storage.write('userId', userId);
+        await _storage.write('userEmail', email);
+        await _storage.write('userName', name);
+        await _storage.write('userRole', role.value);
+
+        currentUserId.value = userId;
+        currentUserEmail.value = email;
+        currentUserName.value = name;
+        currentUserRole.value = role;
+        isAuthenticated.value = true;
+
+        return true;
+      }
+      return false;
     } catch (e) {
-      Get.snackbar('Error', 'Registration failed: $e');
+      Get.snackbar('Error', 'Registration failed: ${e.toString()}');
       return false;
     } finally {
       isLoading.value = false;
     }
   }
 
-  /// Logout
+  /// Logout from Supabase
   Future<void> logout() async {
+    try {
+      await _supabase.signOut();
+    } catch (e) {
+      print('Error signing out: $e');
+    }
+
     await _storage.remove('userId');
     await _storage.remove('userEmail');
     await _storage.remove('userName');
