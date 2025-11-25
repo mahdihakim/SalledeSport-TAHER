@@ -4,12 +4,9 @@ import '../../domain/entities/user.dart';
 import '../../domain/entities/weekly_workout_plan.dart';
 import '../../domain/entities/workout_programs.dart';
 import '../../../core/constants/app_constants.dart';
-import 'auth_controller.dart';
 
 /// Trainer Controller - Complete member management system
 class TrainerController extends GetxController {
-  final _authController = Get.find<AuthController>();
-
   // Observable data
   final members = <User>[].obs; // All members assigned to this trainer
   final workoutPlans = <WeeklyWorkoutPlan>[].obs;

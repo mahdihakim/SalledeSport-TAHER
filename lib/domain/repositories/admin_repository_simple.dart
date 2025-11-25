@@ -1,5 +1,3 @@
-import '../entities/admin.dart';
-
 /// Simplified admin repository
 abstract class AdminRepository {
   // User management

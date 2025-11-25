@@ -139,7 +139,6 @@ class NutritionRepositoryImpl implements NutritionRepository {
         .where(
           (f) =>
               f.name.toLowerCase().contains(q) ||
-              f.description.toLowerCase().contains(q) ||
               f.category.toLowerCase().contains(q),
         )
         .toList();
@@ -151,14 +150,14 @@ class NutritionRepositoryImpl implements NutritionRepository {
     final newFood = Food(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       name: food.name,
-      description: food.description,
+      category: food.category,
+      servingSize: food.servingSize,
+      servingUnit: food.servingUnit,
       calories: food.calories,
       protein: food.protein,
-      carbs: food.carbs,
+      carbohydrates: food.carbohydrates,
       fats: food.fats,
       fiber: food.fiber,
-      servingSize: food.servingSize,
-      category: food.category,
       createdAt: DateTime.now(),
     );
     _foods.add(newFood);
@@ -185,12 +184,26 @@ class NutritionRepositoryImpl implements NutritionRepository {
   @override
   Future<Meal> logMeal(Meal meal) async {
     await Future.delayed(const Duration(milliseconds: 300));
+
+    // Calculate totals from items
+    double totalCals = 0, totalProt = 0, totalCarb = 0, totalFat = 0;
+    for (var item in meal.items) {
+      totalCals += item.calories;
+      totalProt += item.protein;
+      totalCarb += item.carbs;
+      totalFat += item.fats;
+    }
+
     final newMeal = Meal(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       userId: meal.userId,
       mealType: meal.mealType,
       items: meal.items,
       dateTime: meal.dateTime,
+      totalCalories: totalCals,
+      totalProtein: totalProt,
+      totalCarbs: totalCarb,
+      totalFats: totalFat,
     );
     _meals.add(newMeal);
     return newMeal;
@@ -225,9 +238,9 @@ class NutritionRepositoryImpl implements NutritionRepository {
       name: plan.name,
       description: plan.description,
       dailyCalories: plan.dailyCalories,
-      proteinGoal: plan.proteinGoal,
-      carbsGoal: plan.carbsGoal,
-      fatsGoal: plan.fatsGoal,
+      dailyProtein: plan.dailyProtein,
+      dailyCarbs: plan.dailyCarbs,
+      dailyFats: plan.dailyFats,
       startDate: plan.startDate,
       endDate: plan.endDate,
       isActive: plan.isActive,

@@ -4,8 +4,6 @@ import '../../theme/app_theme.dart';
 import '../../controllers/auth_controller.dart';
 import '../../controllers/trainer_controller.dart';
 import 'member_detail_page.dart';
-import 'cardio_programs_page.dart';
-import 'muscle_building_programs_page.dart';
 
 /// Trainer Dashboard - Main hub for gym trainers
 class TrainerDashboard extends StatefulWidget {
